@@ -2,6 +2,9 @@
 define('APP_ROOT', dirname(__DIR__));
 require __DIR__ . '/../src/load_fonts.php';
 
+$stylesVersion = substr(hash_file('sha256', __DIR__ . '/assets/styles.css'), 0, 12);
+$scriptVersion = substr(hash_file('sha256', __DIR__ . '/assets/app.js'), 0, 12);
+
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header('Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()');
@@ -29,7 +32,7 @@ header('Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyrosco
     <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon/apple-touch-icon.png">
     <link rel="manifest" href="assets/favicon/site.webmanifest">
     <title>eBook Fonts Showcase</title>
-    <link rel="stylesheet" href="assets/styles.css">
+    <link rel="stylesheet" href="assets/styles.css?v=<?= $stylesVersion ?>">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -181,6 +184,6 @@ header('Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyrosco
       const characterSets = <?= json_encode($characterSets, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
       const readingSamples = <?= json_encode($readingSamples, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     </script>
-    <script src="assets/app.js"></script>
+    <script src="assets/app.js?v=<?= $scriptVersion ?>"></script>
   </body>
 </html>
