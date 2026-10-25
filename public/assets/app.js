@@ -2,6 +2,9 @@ const sizeRange = document.getElementById("sizeRange");
 const lineHeightRange = document.getElementById("lineHeightRange");
 const sampleArea = document.getElementById("sampleArea");
 const fontSelect = document.getElementById("fontSelect");
+const sampleSelect = document.getElementById("sampleSelect");
+const sampleAttribution = document.getElementById("sampleAttribution");
+const noFonts = document.getElementById("noFonts");
 const fontListCore = document.getElementById("fontListCore");
 const fontListExtra = document.getElementById("fontListExtra");
 const extraFonts = document.getElementById("extraFonts");
@@ -21,8 +24,9 @@ const preferredOrder = [
   "NV Garamond",
   "NV Jost"
 ];
-let sampleHtml = "";
 let activeFamily = "";
+let activeCharacterSet = "latin";
+let activeSample = "warbreaker";
 
 function parseFont(file) {
   const fileName = file.split("/").pop().replace(".ttf", "");
@@ -114,7 +118,10 @@ function updateFontList() {
   const extraGroup = document.createElement("optgroup");
   extraGroup.label = "Extra Collection";
 
-  sortFonts().forEach((font) => {
+  const available = sortFonts().filter((font) =>
+    font.files.every((info) => (fontCoverage[info.file] || []).includes(activeCharacterSet))
+  );
+  available.forEach((font) => {
     const target = font.collection === "Core" ? fontListCore : fontListExtra;
     target.appendChild(createFontCard(font));
 
@@ -122,13 +129,25 @@ function updateFontList() {
     group.appendChild(createFontOption(font));
   });
 
-  fontSelect.appendChild(coreGroup);
-  fontSelect.appendChild(extraGroup);
+  if (coreGroup.children.length) fontSelect.appendChild(coreGroup);
+  if (extraGroup.children.length) fontSelect.appendChild(extraGroup);
+  fontListCore.hidden = !coreGroup.children.length;
+  extraFonts.hidden = !extraGroup.children.length;
+  fontSelect.disabled = available.length === 0;
+  noFonts.hidden = available.length > 0;
+  const set = characterSets[activeCharacterSet];
+  noFonts.textContent = `No fonts in this collection fully support the ${set.label} character set.`;
 
   const scrollHint = document.createElement("div");
   scrollHint.className = "scroll-hint";
   scrollHint.textContent = "Scroll to see more fonts";
   fontListExtra.appendChild(scrollHint);
+  if (!available.some((font) => font.family === activeFamily)) {
+    activeFamily = available[0]?.family || "";
+  }
+  if (!coreGroup.children.length && extraGroup.children.length) extraFonts.open = true;
+  setActiveFont(activeFamily);
+  fontListExtra.dispatchEvent(new Event("scroll"));
 }
 
 function setActiveFont(family) {
@@ -148,7 +167,11 @@ function updateValueDisplays() {
 }
 
 function renderPreview() {
-  sampleArea.style.fontFamily = `"${activeFamily}", serif`;
+  const set = characterSets[activeCharacterSet];
+  const sample = readingSamples[activeSample];
+  sampleArea.lang = set.lang;
+  sampleArea.dir = set.dir;
+  sampleArea.style.fontFamily = activeFamily ? `"${activeFamily}", serif` : "serif";
   sampleArea.style.fontSize = `${sizeRange.value}px`;
   sampleArea.style.lineHeight = lineHeightRange.value;
   sampleArea.style.fontWeight = "400";
@@ -156,18 +179,25 @@ function renderPreview() {
   sampleArea.style.fontVariantLigatures = ligatureDisableToggle.checked ? "none" : "common-ligatures";
   updateValueDisplays();
 
-  if (sampleHtml) {
-    sampleArea.innerHTML = sampleHtml;
+  document.getElementById("previewTitle").textContent = sample.chapter;
+  document.getElementById("previewBook").textContent = sample.title;
+  sampleAttribution.hidden = !activeFamily;
+  sampleAttribution.replaceChildren();
+  const sourceLink = document.createElement("a");
+  sourceLink.href = sample.source;
+  sourceLink.textContent = sample.title;
+  sourceLink.dir = "auto";
+  const rightsLink = document.createElement("a");
+  rightsLink.href = sample.rightsUrl;
+  rightsLink.textContent = sample.rights;
+  sampleAttribution.append("Preview text from ", sourceLink, ` by ${sample.author}. `, rightsLink, ".");
+  if (!activeFamily) {
+    sampleArea.dir = "ltr";
+    sampleArea.lang = "en";
+    sampleArea.textContent = `No ${set.label} preview available. Choose another character set to browse fonts.`;
+  } else {
+    sampleArea.innerHTML = sample.html;
   }
-}
-
-function loadSampleText() {
-  fetch("assets/sample.html")
-    .then((r) => r.text())
-    .then((html) => {
-      sampleHtml = html;
-      renderPreview();
-    });
 }
 
 function setupScrollFade(list) {
@@ -184,6 +214,11 @@ function setupInteractions() {
   sizeRange.addEventListener("input", renderPreview);
   lineHeightRange.addEventListener("input", renderPreview);
   fontSelect.addEventListener("change", (e) => setActiveFont(e.target.value));
+  sampleSelect.addEventListener("change", (e) => {
+    activeSample = e.target.value;
+    activeCharacterSet = readingSamples[activeSample].characterSet;
+    updateFontList();
+  });
   darkModeToggle.addEventListener("change", (e) => {
     reader.classList.toggle("is-dark", e.target.checked);
     updateScreenIcon();
@@ -219,12 +254,22 @@ function resetControls() {
 
 function init() {
   buildFontFaces();
+  Object.entries(characterSets).forEach(([id, set]) => {
+    const group = document.createElement("optgroup");
+    group.label = set.label;
+    Object.entries(readingSamples).forEach(([key, sample]) => {
+      if (sample.characterSet !== id) return;
+      const sampleOption = document.createElement("option");
+      sampleOption.value = key;
+      sampleOption.textContent = `${sample.title} · ${sample.author}`;
+      group.appendChild(sampleOption);
+    });
+    sampleSelect.appendChild(group);
+  });
   updateFontList();
-  activeFamily = preferredOrder.find((f) => fonts.has(f)) || fonts.keys().next().value;
   setupInteractions();
   resetControls();
   syncToggles();
-  loadSampleText();
 
   if (extraFonts) {
     extraFonts.open = window.matchMedia("(max-width: 1050px)").matches;

@@ -55,13 +55,14 @@ header('Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyrosco
       <div class="layout">
         <div class="sidebar-column">
         <section class="panel sidebar">
+          <p id="noFonts" class="empty-state" role="status" hidden></p>
           <div class="mobile-only">
             <label for="fontSelect">Font</label>
             <select id="fontSelect"></select>
           </div>
           <div class="desktop-only">
             <div class="font-sections">
-              <div class="quick-group">
+              <div class="quick-group" id="coreFonts">
                 <div class="quick-title"><span class="quick-star">&#9733;</span> Choose a font</div>
                 <p class="quick-disclaimer">The font list you see here is usually based on an <a href="https://github.com/nicoverbruggen/ebook-fonts/tree/trunk" target="_blank">latest changes</a> included in the repository.</p>
                 <div class="font-list" id="fontListCore"></div>
@@ -147,34 +148,39 @@ header('Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyrosco
         </div>
 
         <section class="preview">
+          <div class="sample-picker">
+            <label for="sampleSelect">Reading sample</label>
+            <select id="sampleSelect" aria-describedby="sampleAttribution"></select>
+          </div>
           <div class="reader is-bezel-dark">
             <div class="reader-screen">
               <div class="reader-toolbar">
                 <span class="reader-meta">
-                  <span>Prologue</span>
-                  <span class="reader-dot" aria-hidden="true"></span>
-                  <span>1 OF 18</span>
+                  <span id="previewTitle">Prologue</span>
                 </span>
               </div>
               <div class="sample" id="sampleArea"></div>
               <div class="reader-footer">
                 <span class="reader-meta">
-                  <span>Warbreaker</span>
-                  <span class="reader-dot" aria-hidden="true"></span>
-                  <span>1 OF 592</span>
+                  <span id="previewBook">Warbreaker</span>
                 </span>
               </div>
             </div>
           </div>
           <div class="device-footer">
               <p>Made with <span style="color: rgb(239, 68, 68);">&hearts;</span> for digital reading by <a href="https://nicoverbruggen.be" target="_blank" rel="noreferrer">Nico Verbruggen</a>.</p>
-              <p class="attribution">Preview text from <a href="https://www.brandonsanderson.com/blogs/blog/warbreaker-rights-explanation"><em>Warbreaker</em></a> by Brandon Sanderson, used under <a href="https://creativecommons.org/licenses/by-nc-nd/3.0/us/" target="_blank" rel="noreferrer">Creative Commons</a>.</p>
+              <p class="attribution" id="sampleAttribution" aria-live="polite"></p>
           </div>
         </section>
       </div>
     </div>
 
-    <script>const fontFiles = <?php echo $fontFilesJson; ?>;</script>
+    <script>
+      const fontFiles = <?php echo $fontFilesJson; ?>;
+      const fontCoverage = <?= json_encode($fontCoverage, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+      const characterSets = <?= json_encode($characterSets, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+      const readingSamples = <?= json_encode($readingSamples, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    </script>
     <script src="assets/app.js"></script>
   </body>
 </html>

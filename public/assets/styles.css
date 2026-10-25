@@ -24,6 +24,24 @@
   display: none;
 }
 
+[hidden] {
+  display: none !important;
+}
+
+.empty-state {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.empty-state {
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin: 0;
+}
+
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
@@ -414,6 +432,26 @@ select {
   padding: 0;
 }
 
+.sample-picker {
+  align-self: center;
+  width: min(100%, calc(var(--screen-width) + 56px));
+}
+
+.sample-picker label {
+  color: var(--muted);
+  font-size: 0.8rem;
+  padding-bottom: 0;
+}
+
+.sample-picker select {
+  min-width: 0;
+  background: transparent;
+}
+
+.attribution {
+  overflow-wrap: anywhere;
+}
+
 @media (min-width: 1051px) {
   .preview {
     min-height: calc(100vh - 68px);
@@ -669,6 +707,15 @@ details[open] .quick-title {
 
 #extraFonts {
   padding: 20px 0 10px;
+}
+
+#coreFonts:has(> #fontListCore[hidden]) .quick-disclaimer {
+  margin-bottom: 0;
+}
+
+#coreFonts:has(> #fontListCore[hidden]) + #extraFonts {
+  margin-top: 0;
+  padding-top: 12px;
 }
 
 #extraFonts > .font-list {
