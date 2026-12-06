@@ -39,7 +39,7 @@ src/             PHP includes (not web-accessible)
 
 Starts a PHP dev server on `http://localhost:8888`. Set `PORT` to use a different port.
 
-The font collection must be present at `public/repos/ebook-fonts`, with its `fonts` directory inside it. Use the `trunk` version of [ebook-fonts](https://github.com/nicoverbruggen/ebook-fonts). This local copy is ignored by Git.
+The font collection must be present at `public/repos/ebook-fonts`, with its `fonts` directory inside it. Use the `develop` version of [ebook-fonts](https://github.com/nicoverbruggen/ebook-fonts). This local copy is ignored by Git.
 
 Run `php tests/font_coverage.php` for the character map checks. With the local server running, run `node tests/character_sets.cjs` for headless desktop and mobile checks. Install the locked dependencies with `npm ci` and Chromium with `npx playwright install chromium` first. Browser screenshots go in `.cache/`.
 
@@ -47,7 +47,7 @@ Run `php tests/font_coverage.php` for the character map checks. With the local s
 
 Create an application in Coolify and choose **Dockerfile** as the build pack. The included image uses PHP 8.5, PHP-FPM, and Nginx, and exposes port `8080`; no custom build or start command is necessary.
 
-The latest `trunk` version of [ebook-fonts](https://github.com/nicoverbruggen/ebook-fonts) is cloned into the image during each build. The fonts are included in that repository, so no separate font download is needed. Production requests are served by Nginx and PHP-FPM rather than PHP's development server.
+The latest `develop` version of [ebook-fonts](https://github.com/nicoverbruggen/ebook-fonts) is cloned into the image during each build. The fonts are included in that repository, so no separate font download is needed. Production requests are served by Nginx and PHP-FPM rather than PHP's development server.
 
 ## OG image
 

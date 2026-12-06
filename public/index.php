@@ -67,7 +67,7 @@ header('Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyrosco
             <div class="font-sections">
               <div class="quick-group" id="coreFonts">
                 <div class="quick-title"><span class="quick-star">&#9733;</span> Choose a font</div>
-                <p class="quick-disclaimer">The font list you see here is usually based on an <a href="https://github.com/nicoverbruggen/ebook-fonts/tree/trunk" target="_blank">latest changes</a> included in the repository.</p>
+                <p class="quick-disclaimer">The font list you see here is usually based on the <a href="https://github.com/nicoverbruggen/ebook-fonts/tree/develop" target="_blank">latest changes</a> included in the repository.</p>
                 <div class="font-list" id="fontListCore"></div>
               </div>
               <details class="quick-group" id="extraFonts">

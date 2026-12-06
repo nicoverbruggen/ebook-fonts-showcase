@@ -1,7 +1,7 @@
 FROM alpine:latest AS fonts
 
 RUN apk add --no-cache git \
-    && git clone --branch trunk --depth 1 \
+    && git clone --branch develop --depth 1 \
         https://github.com/nicoverbruggen/ebook-fonts.git \
         /ebook-fonts \
     && rm -rf /ebook-fonts/.git

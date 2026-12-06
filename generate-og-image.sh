@@ -13,7 +13,7 @@ trap cleanup EXIT
 
 if [ ! -d "$FONTS_DIR" ]; then
     echo "Cloning fonts..."
-    git clone --branch trunk --depth 1 https://github.com/nicoverbruggen/ebook-fonts.git "$FONTS_DIR"
+    git clone --branch develop --depth 1 https://github.com/nicoverbruggen/ebook-fonts.git "$FONTS_DIR"
 fi
 
 echo "Starting server on ${URL}..."
